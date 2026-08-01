@@ -1,19 +1,19 @@
 import yaml
+from app.common.context import PlatformContext
 
-def create_schemas(spark, config_path: str):
+def create_schemas(platform_context: PlatformContext, config_path: str):
     """
     Create schemas in Databricks using a YAML configuration file.
 
     Args:
-        spark: SparkSession
+        platform_context: (PlatformContext object) to access the Databricks environment
         config_path (str): Path to the YAML config file
     """
 
-    # Carrega o YAML
     with open(config_path, "r") as f:
         config = yaml.safe_load(f)
     
-    print(config)
+    platform_context.logger.info(config)
 
     schemas = config.get("schemas", [])
 
@@ -21,18 +21,17 @@ def create_schemas(spark, config_path: str):
         name = schema["name"]
         comment = schema.get("comment", "")
 
-        # Evita quebra de SQL por aspas
         comment = comment.replace("'", " ").strip()
 
-        print(f"Creating schema: {name}")
+        platform_context.logger.info(f"Creating schema: {name}")
 
-        spark.sql(
+        platform_context.spark.sql(
             f"""
             CREATE SCHEMA IF NOT EXISTS autism_data_platform.{name}
             COMMENT '{comment}'
         """
         )
 
-    print("All schemas created successfully.")
+    platform_context.logger.info("All schemas created successfully.")
 
 
